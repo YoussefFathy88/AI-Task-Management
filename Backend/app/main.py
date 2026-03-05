@@ -8,10 +8,6 @@ from app.db.base import Base
 from app.db.session import engine
 import app.models  # ensures model classes are imported and registered with Base metadata
 
-# Wiring everything together in main.py is a common pattern in FastAPI projects.
-
-# Temporary auto-create tables
-Base.metadata.create_all(bind=engine)
 
 # Create the FastAPI application instance.
 # Title/version show up in docs (e.g., /docs and /openapi.json).

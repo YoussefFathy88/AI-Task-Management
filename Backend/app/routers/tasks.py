@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.schemas.task import TaskCreate, TaskOut, TaskUpdate
 from app.services import tasks_service
+from fastapi import Query
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
 
@@ -12,8 +13,13 @@ def create_task_endpoint(payload: TaskCreate, db: Session = Depends(get_db)):
     return tasks_service.create_task(db, payload)
 
 @router.get("", response_model=list[TaskOut])
-def list_tasks_endpoint(status: str | None = None, db: Session = Depends(get_db)):
-    return tasks_service.list_tasks(db, status)
+def list_tasks_endpoint(
+    status: str | None = None,
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db),
+):
+    return tasks_service.list_tasks(db, status=status, limit=limit, offset=offset)
 
 @router.get("/{task_id}", response_model=TaskOut)
 def get_task_endpoint(task_id: int, db: Session = Depends(get_db)):

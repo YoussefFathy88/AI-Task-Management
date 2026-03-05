@@ -9,11 +9,25 @@ def create_task(db: Session, payload: TaskCreate) -> Task:
     db.refresh(task)
     return task
 
-def list_tasks(db: Session, status: str | None = None) -> list[Task]:
+from sqlalchemy.orm import Session
+from app.models.task import Task
+
+def list_tasks(
+    db: Session,
+    status: str | None = None,
+    limit: int = 20,
+    offset: int = 0,
+) -> list[Task]:
     q = db.query(Task)
     if status:
         q = q.filter(Task.status == status)
-    return q.order_by(Task.id.desc()).all()
+
+    return (
+        q.order_by(Task.id.desc())
+         .limit(limit)
+         .offset(offset)
+         .all()
+    )
 
 def get_task(db: Session, task_id: int) -> Task | None:
     return db.get(Task, task_id)
