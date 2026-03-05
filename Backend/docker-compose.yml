@@ -1,0 +1,21 @@
+services:
+  # PostgreSQL database container for the Tasks project.
+  db:
+    image: postgres:16
+    container_name: tasks_db
+    environment:
+      # Database name that will be created on first startup.
+      POSTGRES_DB: tasks_db
+      # Database user credentials.
+      POSTGRES_USER: tasks_user
+      POSTGRES_PASSWORD: tasks_pass
+    ports:
+      # Expose Postgres default port to your local machine.
+      - "5433:5432"
+    volumes:
+      # Persist database data even if container is recreated.
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  # Named Docker volume used by Postgres for persistent storage.
+  pgdata:
