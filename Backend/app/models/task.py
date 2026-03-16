@@ -1,6 +1,6 @@
 from datetime import datetime
-from sqlalchemy import CheckConstraint, DateTime, Enum, Integer, String, Text, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, Integer, String, Text, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 
 TaskStatusEnum = Enum("todo", "doing", "done", name="task_status", create_type=True)
@@ -17,6 +17,8 @@ class Task(Base):
 
     status: Mapped[str] = mapped_column(TaskStatusEnum, nullable=False, default="todo")
     priority: Mapped[int] = mapped_column(Integer, nullable=False, default=3)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    owner: Mapped["User"] = relationship("User", back_populates="tasks")

@@ -1,0 +1,32 @@
+services:
+  tasks_db:
+    image: postgres:16
+    container_name: tasks_db
+    environment:
+      POSTGRES_USER: tasks_user
+      POSTGRES_PASSWORD: tasks_pass
+      POSTGRES_DB: tasks_db
+    ports:
+      - "5433:5432"
+
+  tasks_db_test:
+    image: postgres:16
+    container_name: tasks_db_test
+    environment:
+      POSTGRES_USER: tasks_user
+      POSTGRES_PASSWORD: tasks_pass
+      POSTGRES_DB: tasks_db_test
+    ports:
+      - "5434:5432"
+
+  backend:
+    build:
+      context: ./Backend
+      dockerfile: dockerfile
+    container_name: tasks_backend
+    depends_on:
+      - tasks_db
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg2://tasks_user:tasks_pass@tasks_db:5432/tasks_db
