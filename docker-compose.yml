@@ -26,7 +26,21 @@ services:
     container_name: tasks_backend
     depends_on:
       - tasks_db
+    env_file:
+      - ./Backend/.env
     ports:
       - "8000:8000"
     environment:
       DATABASE_URL: postgresql+psycopg2://tasks_user:tasks_pass@tasks_db:5432/tasks_db
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: dockerfile
+    container_name: tasks_frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000

@@ -34,6 +34,26 @@ def get_task_for_owner(db: Session, task_id: int, owner_id: int) -> Task | None:
     )
 
 
+def find_task_for_owner_by_reference(db: Session, owner_id: int, reference: str) -> Task | None:
+    normalized_reference = reference.strip().casefold()
+    if not normalized_reference:
+        return None
+
+    tasks = list_tasks(db, owner_id=owner_id, limit=100, offset=0)
+    exact_match = next(
+        (task for task in tasks if task.title.casefold() == normalized_reference),
+        None,
+    )
+    if exact_match is not None:
+        return exact_match
+
+    contains_match = next(
+        (task for task in tasks if normalized_reference in task.title.casefold()),
+        None,
+    )
+    return contains_match
+
+
 def update_task(db: Session, task: Task, payload: TaskUpdate) -> Task:
     data = payload.model_dump(exclude_unset=True)
     for k, v in data.items():

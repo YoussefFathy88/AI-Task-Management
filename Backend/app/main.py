@@ -3,7 +3,7 @@ from fastapi import FastAPI
 # Support both run modes:
 # - from Backend: `uvicorn app.main:app --reload`
 # - from Backend/app: `uvicorn main:app --reload`
-from app.routers import healthy, tasks, auth
+from app.routers import healthy, tasks, auth, ai
 from app.db.base import Base
 from app.db.session import engine
 import app.models  # ensures model classes are imported and registered with Base metadata
@@ -31,3 +31,4 @@ app.add_middleware(
 app.include_router(healthy.router)
 app.include_router(tasks.router)
 app.include_router(auth.router)
+app.include_router(ai.router)

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional, Literal
 
 TaskStatus = Literal["todo", "doing", "done"]
@@ -17,3 +17,5 @@ class TaskUpdate(BaseModel):
 
 class TaskOut(TaskCreate):
     id: int
+
+    model_config = ConfigDict(from_attributes=True)
