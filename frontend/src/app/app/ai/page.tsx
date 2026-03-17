@@ -1,5 +1,5 @@
-import { AiChatPanel } from "@/features/ai/ai-chat-panel";
+import { redirect } from "next/navigation";
 
 export default function AiPage() {
-  return <AiChatPanel />;
+  redirect("/app");
 }

@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, type PropsWithChildren } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -9,7 +8,6 @@ import { useAuth } from "@/hooks/use-auth";
 
 export function ProtectedShell({ children }: PropsWithChildren) {
   const auth = useAuth();
-  const pathname = usePathname();
   const router = useRouter();
 
   useEffect(() => {
@@ -31,18 +29,18 @@ export function ProtectedShell({ children }: PropsWithChildren) {
   return (
     <main className="shell">
       <div className="shell-inner">
-        <header className="topbar">
-          <div className="page-stack" style={{ gap: 8 }}>
-            <span className="eyebrow">Protected area</span>
-            <h1 className="page-title">Study and Learn Workspace</h1>
+        <header className="workspace-topbar">
+          <div className="page-stack workspace-tight">
+            <span className="eyebrow">Protected workspace</span>
+            <div className="workspace-brand-row">
+              <div className="workspace-brand-mark">TF</div>
+              <div className="page-stack workspace-tight">
+                <strong>TaskFlow AI</strong>
+                <span className="muted">Focused planning with an embedded assistant.</span>
+              </div>
+            </div>
           </div>
-          <div className="nav-row">
-            <Link href="/app/tasks">
-              <Button variant={pathname === "/app/tasks" ? "primary" : "ghost"}>Tasks</Button>
-            </Link>
-            <Link href="/app/ai">
-              <Button variant={pathname === "/app/ai" ? "primary" : "ghost"}>AI chat</Button>
-            </Link>
+          <div className="workspace-topbar-actions">
             <Button
               variant="secondary"
               onClick={() => {

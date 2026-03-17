@@ -1,5 +1,11 @@
-import type { PropsWithChildren } from "react";
+import type { HTMLAttributes, PropsWithChildren } from "react";
 
-export function Card({ children }: PropsWithChildren) {
-  return <section className="card">{children}</section>;
+type CardProps = PropsWithChildren<HTMLAttributes<HTMLElement>>;
+
+export function Card({ children, className = "", ...props }: CardProps) {
+  return (
+    <section className={`card ${className}`.trim()} {...props}>
+      {children}
+    </section>
+  );
 }

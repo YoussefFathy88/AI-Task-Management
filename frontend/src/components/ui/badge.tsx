@@ -1,5 +1,15 @@
-import type { PropsWithChildren } from "react";
+import type { HTMLAttributes, PropsWithChildren } from "react";
 
-export function Badge({ children }: PropsWithChildren) {
-  return <span className="badge">{children}</span>;
+type BadgeProps = PropsWithChildren<
+  HTMLAttributes<HTMLSpanElement> & {
+    tone?: "default" | "todo" | "doing" | "done" | "priority";
+  }
+>;
+
+export function Badge({ children, className = "", tone = "default", ...props }: BadgeProps) {
+  return (
+    <span className={`badge badge-${tone} ${className}`.trim()} {...props}>
+      {children}
+    </span>
+  );
 }

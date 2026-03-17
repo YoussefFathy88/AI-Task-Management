@@ -1,5 +1,5 @@
-import { TasksDashboard } from "@/features/tasks/tasks-dashboard";
+import { WorkspaceView } from "@/features/tasks/workspace-view";
 
 export default function TasksPage() {
-  return <TasksDashboard />;
+  return <WorkspaceView />;
 }

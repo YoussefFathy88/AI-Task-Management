@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { WorkspaceView } from "@/features/tasks/workspace-view";
 
 export default function AppIndexPage() {
-  redirect("/app/tasks");
+  return <WorkspaceView />;
 }
