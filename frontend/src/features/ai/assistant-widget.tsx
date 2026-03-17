@@ -10,19 +10,47 @@ import { useWorkspace } from "@/features/tasks/workspace-context";
 import { sendAiMessage } from "@/services/ai-api";
 import type { AiActionResult, ChatMessage } from "@/types/ai";
 
+function formatActionLabel(action: AiActionResult["action"]) {
+  return {
+    create_task: "create task",
+    list_tasks: "list tasks",
+    update_task_status: "update status",
+    complete_task: "complete task",
+    none: "no action",
+  }[action];
+}
+
+function formatResultStatusLabel(status: string) {
+  return {
+    completed: "completed",
+    failed: "failed",
+    not_found: "not found",
+    ambiguous: "needs choice",
+    clarification_needed: "needs details",
+  }[status] ?? status.replaceAll("_", " ");
+}
+
+function formatTaskStatusLabel(status: string) {
+  return {
+    todo: "to do",
+    doing: "in progress",
+    done: "done",
+  }[status] ?? status;
+}
+
 function ResultBlock({ result }: { result: AiActionResult }) {
   return (
     <div className="assistant-result">
       <div className="inline-actions">
-        <Badge tone="default">{result.action}</Badge>
-        <Badge tone="priority">{result.status}</Badge>
+        <Badge tone="default">{formatActionLabel(result.action)}</Badge>
+        <Badge tone="priority">{formatResultStatusLabel(result.status)}</Badge>
       </div>
       <p className="muted">{result.summary}</p>
       {result.created_task ? (
         <div className="assistant-task-preview">
           <strong>{result.created_task.title}</strong>
           <div className="task-meta">
-            <span>{result.created_task.status}</span>
+            <span>{formatTaskStatusLabel(result.created_task.status)}</span>
             <span>P{result.created_task.priority}</span>
           </div>
         </div>
@@ -31,7 +59,7 @@ function ResultBlock({ result }: { result: AiActionResult }) {
         <div className="assistant-task-preview">
           <strong>{result.updated_task.title}</strong>
           <div className="task-meta">
-            <span>{result.updated_task.status}</span>
+            <span>{formatTaskStatusLabel(result.updated_task.status)}</span>
             <span>P{result.updated_task.priority}</span>
           </div>
         </div>
@@ -42,7 +70,7 @@ function ResultBlock({ result }: { result: AiActionResult }) {
             <div className="assistant-task-preview" key={task.id}>
               <strong>{task.title}</strong>
               <div className="task-meta">
-                <span>{task.status}</span>
+                <span>{formatTaskStatusLabel(task.status)}</span>
                 <span>P{task.priority}</span>
               </div>
             </div>

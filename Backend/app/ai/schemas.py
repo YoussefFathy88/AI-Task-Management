@@ -1,6 +1,6 @@
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.schemas.task import TaskOut, TaskStatus
 
@@ -8,6 +8,7 @@ from app.schemas.task import TaskOut, TaskStatus
 class AiActionType(str, Enum):
     CREATE_TASK = "create_task"
     LIST_TASKS = "list_tasks"
+    UPDATE_TASK_STATUS = "update_task_status"
     COMPLETE_TASK = "complete_task"
     NONE = "none"
 
@@ -25,8 +26,17 @@ class TaskListFilterPayload(BaseModel):
     title_query: str | None = None
 
 
-class CompleteTaskPayload(BaseModel):
-    task_reference: str = Field(min_length=1, max_length=120)
+class TaskStatusUpdatePayload(BaseModel):
+    task_id: int | None = Field(default=None, ge=1)
+    task_title: str | None = Field(default=None, min_length=1, max_length=120)
+    task_reference: str | None = Field(default=None, min_length=1, max_length=120)
+    status: TaskStatus
+
+    @model_validator(mode="after")
+    def validate_task_reference(self) -> "TaskStatusUpdatePayload":
+        if self.task_id is None and not self.task_title and not self.task_reference:
+            raise ValueError("At least one task reference field is required.")
+        return self
 
 
 class AiDecision(BaseModel):
@@ -36,7 +46,8 @@ class AiDecision(BaseModel):
     action: AiActionType
     create_task: TaskCreatePayload | None = None
     list_tasks: TaskListFilterPayload | None = None
-    complete_task: CompleteTaskPayload | None = None
+    update_task_status: TaskStatusUpdatePayload | None = None
+    complete_task: TaskStatusUpdatePayload | None = None
 
 
 class AiChatRequest(BaseModel):
