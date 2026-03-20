@@ -1,5 +1,7 @@
 # TaskFlow AI
 
+![TaskFlow AI Demo](frontend/Project_Demo.png)
+
 TaskFlow AI is a full-stack task management workspace built for learning, architecture practice, and product-oriented experimentation. It combines a FastAPI backend, a Next.js frontend, PostgreSQL persistence, and an OpenAI-powered assistant that can create, list, and update tasks through natural language.
 
 The project is designed to be educational as well as practical. It aims to show how a modern product can be structured cleanly across frontend, backend, and AI layers without turning into a monolith.
