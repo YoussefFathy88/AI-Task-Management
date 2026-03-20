@@ -34,6 +34,8 @@ class TaskStatusUpdatePayload(BaseModel):
 
     @model_validator(mode="after")
     def validate_task_reference(self) -> "TaskStatusUpdatePayload":
+        # Ensure every update request includes enough identifying information
+        # for the backend to resolve which task should be changed.
         if self.task_id is None and not self.task_title and not self.task_reference:
             raise ValueError("At least one task reference field is required.")
         return self

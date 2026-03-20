@@ -8,6 +8,8 @@ from app.ai.schemas import AiDecision
 
 class OpenAIProvider:
     def __init__(self) -> None:
+        # Initialize the OpenAI client once so the provider can be reused for
+        # multiple AI requests in a predictable way.
         api_key = os.getenv("OPENAI_API_KEY")
         if not api_key:
             raise RuntimeError("OPENAI_API_KEY is not configured")
@@ -16,6 +18,8 @@ class OpenAIProvider:
         self._model = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
 
     def get_decision(self, user_prompt: str) -> AiDecision:
+        # Ask the model for a structured action plan instead of free-form text,
+        # so the rest of the backend can work with validated data.
         response = self._client.responses.parse(
             model=self._model,
             input=[

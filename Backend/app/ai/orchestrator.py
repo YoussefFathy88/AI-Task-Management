@@ -9,6 +9,8 @@ from app.services import tasks_service
 
 
 def handle_ai_chat(db: Session, current_user: User, message: str) -> AiChatResponse:
+    # Coordinate the full AI flow: gather user context, ask the model for a
+    # structured decision, then execute the selected action through the tool layer.
     provider = OpenAIProvider()
     existing_tasks = tasks_service.list_tasks(
         db,

@@ -32,6 +32,8 @@ Rules:
 
 
 def build_user_prompt(message: str, current_user: User, tasks: list[Task]) -> str:
+    # Package the authenticated user and their current tasks into the prompt so
+    # the model can make decisions with concrete workspace context.
     task_lines = []
     for task in tasks[:50]:
         task_lines.append(
