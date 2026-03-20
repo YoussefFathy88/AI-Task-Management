@@ -55,6 +55,10 @@ function WorkspaceContent() {
                 <strong>{tasks.filter((task) => task.status === "doing").length}</strong>
                 <span className="muted">In progress</span>
               </Card>
+              <Card className="workspace-stat-card">
+                <strong>{tasks.filter((task) => task.status === "done").length}</strong>
+                <span className="muted">Completed</span>
+              </Card>
             </div>
           </div>
         </Card>
@@ -86,6 +90,7 @@ function WorkspaceContent() {
         <Card className="workspace-create-card">
           <div className="page-stack">
             <div className="page-stack workspace-tight">
+              <span className="eyebrow">Workspace actions</span>
               <h2 className="workspace-section-title">{editingTask ? "Edit task" : "Quick create"}</h2>
               <p className="muted">
                 {editingTask

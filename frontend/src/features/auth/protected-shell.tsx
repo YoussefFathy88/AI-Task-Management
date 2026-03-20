@@ -29,7 +29,7 @@ export function ProtectedShell({ children }: PropsWithChildren) {
   return (
     <main className="shell">
       <div className="shell-inner">
-        <header className="workspace-topbar">
+        <header className="workspace-topbar workspace-topbar-card">
           <div className="page-stack workspace-tight">
             <span className="eyebrow">Protected workspace</span>
             <div className="workspace-brand-row">
@@ -42,6 +42,7 @@ export function ProtectedShell({ children }: PropsWithChildren) {
           </div>
           <div className="workspace-topbar-actions">
             <Button
+              className="workspace-logout-button"
               variant="secondary"
               onClick={() => {
                 auth.logout();

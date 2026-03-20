@@ -30,7 +30,7 @@ export function TaskBoard() {
             <section className="workspace-lane" key={section.key}>
               <header className="workspace-lane-header">
                 <div className="page-stack workspace-tight">
-                  <div className="inline-actions">
+                  <div className="workspace-lane-heading-row">
                     <h2 className="workspace-lane-title">{section.label}</h2>
                     <Badge tone={section.key}>{sectionTasks.length}</Badge>
                   </div>

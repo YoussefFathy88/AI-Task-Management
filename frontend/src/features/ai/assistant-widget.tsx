@@ -2,84 +2,13 @@
 
 import { useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ChatBubble } from "@/features/ai/chat-bubble";
 import { Textarea } from "@/components/ui/textarea";
 import { useWorkspace } from "@/features/tasks/workspace-context";
 import { sendAiMessage } from "@/services/ai-api";
 import type { AiActionResult, ChatMessage } from "@/types/ai";
-
-function formatActionLabel(action: AiActionResult["action"]) {
-  return {
-    create_task: "create task",
-    list_tasks: "list tasks",
-    update_task_status: "update status",
-    complete_task: "complete task",
-    none: "no action",
-  }[action];
-}
-
-function formatResultStatusLabel(status: string) {
-  return {
-    completed: "completed",
-    failed: "failed",
-    not_found: "not found",
-    ambiguous: "needs choice",
-    clarification_needed: "needs details",
-  }[status] ?? status.replaceAll("_", " ");
-}
-
-function formatTaskStatusLabel(status: string) {
-  return {
-    todo: "to do",
-    doing: "in progress",
-    done: "done",
-  }[status] ?? status;
-}
-
-function ResultBlock({ result }: { result: AiActionResult }) {
-  return (
-    <div className="assistant-result">
-      <div className="inline-actions">
-        <Badge tone="default">{formatActionLabel(result.action)}</Badge>
-        <Badge tone="priority">{formatResultStatusLabel(result.status)}</Badge>
-      </div>
-      <p className="muted">{result.summary}</p>
-      {result.created_task ? (
-        <div className="assistant-task-preview">
-          <strong>{result.created_task.title}</strong>
-          <div className="task-meta">
-            <span>{formatTaskStatusLabel(result.created_task.status)}</span>
-            <span>P{result.created_task.priority}</span>
-          </div>
-        </div>
-      ) : null}
-      {result.updated_task ? (
-        <div className="assistant-task-preview">
-          <strong>{result.updated_task.title}</strong>
-          <div className="task-meta">
-            <span>{formatTaskStatusLabel(result.updated_task.status)}</span>
-            <span>P{result.updated_task.priority}</span>
-          </div>
-        </div>
-      ) : null}
-      {result.tasks.length > 0 ? (
-        <div className="page-stack workspace-tight">
-          {result.tasks.slice(0, 4).map((task) => (
-            <div className="assistant-task-preview" key={task.id}>
-              <strong>{task.title}</strong>
-              <div className="task-meta">
-                <span>{formatTaskStatusLabel(task.status)}</span>
-                <span>P{task.priority}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
-}
 
 export function AiAssistantWidget() {
   const { applyAiResult } = useWorkspace();
@@ -138,48 +67,56 @@ export function AiAssistantWidget() {
       <div className={`assistant-drawer ${isOpen ? "assistant-drawer-open" : ""}`}>
         <Card className="assistant-panel">
           <div className="assistant-panel-header">
-            <div className="page-stack workspace-tight">
+            <div className="assistant-panel-header-copy">
               <span className="eyebrow">AI Assistant</span>
               <h2 className="workspace-section-title">TaskFlow companion</h2>
-              <p className="muted">
-                Ask it to create work, surface priorities, or close finished tasks.
+              <p className="muted assistant-panel-subtitle">
+                Ask for task creation, updates, or quick workspace summaries without
+                leaving the board.
               </p>
             </div>
-            <Button variant="ghost" onClick={() => setIsOpen(false)} type="button">
+            <Button className="assistant-close-button" variant="ghost" onClick={() => setIsOpen(false)} type="button">
               Close
             </Button>
           </div>
 
           <div className="assistant-chat-list">
             {messages.length === 0 ? (
-              <div className="empty-state">
-                Try: "Create a high priority API task" or "Show my urgent tasks."
+              <div className="assistant-empty-state">
+                <span className="assistant-empty-kicker">Try one of these</span>
+                <strong>Create a high priority API task</strong>
+                <strong>Show my urgent tasks</strong>
+                <strong>Move task 7 to in progress</strong>
               </div>
             ) : null}
             {messages.map((message) => (
-              <div
-                className={`assistant-bubble assistant-bubble-${message.role}`}
+              <ChatBubble
                 key={message.id}
+                role={message.role}
+                title={message.role === "assistant" ? "TaskFlow AI" : "You"}
+                result={message.result}
               >
-                <strong>{message.role === "assistant" ? "TaskFlow AI" : "You"}</strong>
                 <p>{message.content}</p>
-                {message.result ? <ResultBlock result={message.result} /> : null}
-              </div>
+              </ChatBubble>
             ))}
           </div>
 
           {error ? <p className="status-error">{error}</p> : null}
-          <form className="assistant-composer" onSubmit={handleSend}>
+          <form className="assistant-composer-shell" onSubmit={handleSend}>
             <Textarea
-              label="Assistant message"
+              className="assistant-composer-textarea"
+              label="Message"
               name="assistant-message"
-              placeholder="Create a task to document the API endpoints with high priority"
+              placeholder="Message TaskFlow AI..."
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
             />
             <div className="assistant-composer-actions">
-              <Button disabled={pending} type="submit">
-                {pending ? "Working..." : "Send to assistant"}
+              <p className="assistant-composer-hint">
+                Shift your workflow with natural language updates and quick summaries.
+              </p>
+              <Button className="assistant-send-button" disabled={pending} type="submit">
+                {pending ? "Working..." : "Send"}
               </Button>
             </div>
           </form>

@@ -18,10 +18,24 @@ function priorityLabel(priority: number) {
   return "Low";
 }
 
+function statusLabel(status: Task["status"]) {
+  return {
+    todo: "To do",
+    doing: "In progress",
+    done: "Done",
+  }[status];
+}
+
 export function TaskCard({ task, onEdit, onDelete }: TaskCardProps) {
   return (
     <Card className="workspace-task-card">
       <article className="workspace-task-content">
+        <div className="workspace-task-eyebrow">
+          <span className="workspace-task-id">Task #{task.id}</span>
+          <span className="workspace-task-meta-separator" />
+          <span className="workspace-task-slug">{statusLabel(task.status)}</span>
+        </div>
+
         <div className="workspace-task-header">
           <div className="page-stack workspace-tight">
             <h3 className="workspace-task-title">{task.title}</h3>
@@ -31,7 +45,7 @@ export function TaskCard({ task, onEdit, onDelete }: TaskCardProps) {
             </p>
           </div>
           <div className="workspace-task-badges">
-            <Badge tone={task.status}>{task.status}</Badge>
+            <Badge tone={task.status}>{statusLabel(task.status)}</Badge>
             <Badge tone="priority">{priorityLabel(task.priority)}</Badge>
           </div>
         </div>
@@ -39,14 +53,14 @@ export function TaskCard({ task, onEdit, onDelete }: TaskCardProps) {
         <div className="workspace-task-footer">
           <div className="task-meta">
             <span>P{task.priority}</span>
-            <span>Task #{task.id}</span>
+            <span>{priorityLabel(task.priority)} priority</span>
             <span>No due date</span>
           </div>
-          <div className="inline-actions">
-            <Button variant="ghost" onClick={() => onEdit(task)}>
+          <div className="workspace-task-actions">
+            <Button className="workspace-task-button" variant="ghost" onClick={() => onEdit(task)}>
               Edit
             </Button>
-            <Button variant="danger" onClick={() => onDelete(task.id)}>
+            <Button className="workspace-task-button" variant="danger" onClick={() => onDelete(task.id)}>
               Delete
             </Button>
           </div>
