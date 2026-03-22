@@ -86,10 +86,8 @@ def execute_ai_action(db: Session, current_user: User, decision: AiDecision) -> 
             tasks=_to_task_out_list(filtered),
         )
 
-    if decision.action in {AiActionType.UPDATE_TASK_STATUS, AiActionType.COMPLETE_TASK}:
+    if decision.action == AiActionType.UPDATE_TASK_STATUS:
         payload = decision.update_task_status
-        if payload is None and decision.complete_task is not None:
-            payload = decision.complete_task.model_copy(update={"status": "done"})
 
         if payload is None:
             return AiActionResult(

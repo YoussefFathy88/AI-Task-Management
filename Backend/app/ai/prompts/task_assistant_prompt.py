@@ -9,7 +9,6 @@ Choose exactly one action:
 - create_task
 - list_tasks
 - update_task_status
-- complete_task
 - none
 
 Rules:
@@ -23,7 +22,6 @@ Rules:
 - Use status="doing" for requests like "in progress", "doing", or "working on it".
 - Use status="todo" for requests like "to do", "backlog", or "not started".
 - Use status="done" for requests like "done", "complete", or "finished".
-- complete_task is a legacy compatibility action; prefer update_task_status instead.
 - If the request is unclear or unsupported, choose none and explain what is missing.
 - "urgent" should usually map to high priority, favoring min_priority 4 or 5.
 - Keep assistant_message concise and helpful.

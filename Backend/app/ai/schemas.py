@@ -9,7 +9,6 @@ class AiActionType(str, Enum):
     CREATE_TASK = "create_task"
     LIST_TASKS = "list_tasks"
     UPDATE_TASK_STATUS = "update_task_status"
-    COMPLETE_TASK = "complete_task"
     NONE = "none"
 
 
@@ -49,7 +48,6 @@ class AiDecision(BaseModel):
     create_task: TaskCreatePayload | None = None
     list_tasks: TaskListFilterPayload | None = None
     update_task_status: TaskStatusUpdatePayload | None = None
-    complete_task: TaskStatusUpdatePayload | None = None
 
 
 class AiChatRequest(BaseModel):

@@ -8,7 +8,6 @@ function formatActionLabel(action: AiActionResult["action"]) {
     create_task: "Create task",
     list_tasks: "List tasks",
     update_task_status: "Update status",
-    complete_task: "Complete task",
     none: "No action",
   }[action];
 }

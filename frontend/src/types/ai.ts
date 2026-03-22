@@ -13,7 +13,6 @@ export type AiActionType =
   | "create_task"
   | "list_tasks"
   | "update_task_status"
-  | "complete_task"
   | "none";
 
 export type AiActionResult = {

@@ -4,7 +4,7 @@ import type { PropsWithChildren } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Study and Learn",
+  title: "AI-Task-Management",
   description: "Task dashboard with auth, task management, and mock AI chat.",
 };
 

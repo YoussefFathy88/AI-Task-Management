@@ -30,6 +30,8 @@ services:
       - ./Backend/.env
     ports:
       - "8000:8000"
+    volumes:
+      - ./Backend/Logs:/app/Logs
     environment:
       DATABASE_URL: postgresql+psycopg2://tasks_user:tasks_pass@tasks_db:5432/tasks_db
 

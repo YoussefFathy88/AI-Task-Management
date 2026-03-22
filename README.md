@@ -63,7 +63,7 @@ To run the project comfortably, you should have:
 ## Project Structure
 
 ```text
-Study and Learn/
+AI-Task-Management/
 ├── Backend/
 │   ├── app/
 │   │   ├── ai/
