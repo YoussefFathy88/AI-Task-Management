@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from "react";
 
-import { ProtectedShell } from "@/features/auth/protected-shell";
+import { AppShell } from "@/features/layout/app-shell";
 
 export default function AppLayout({ children }: PropsWithChildren) {
-  return <ProtectedShell>{children}</ProtectedShell>;
+  return <AppShell>{children}</AppShell>;
 }

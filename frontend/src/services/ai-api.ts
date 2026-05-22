@@ -5,6 +5,5 @@ export function sendAiMessage(payload: AiChatRequest): Promise<AiChatResult> {
   return apiRequest<AiChatResult>("/ai/chat", {
     method: "POST",
     body: payload,
-    auth: true,
   });
 }

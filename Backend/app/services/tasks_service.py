@@ -1,5 +1,13 @@
+"""
+Task Service
+============
+Pure database operations for tasks.
+No HTTP, no auth — just the CRUD logic that both the REST router and the AI
+tool layer call into.
+"""
+
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from sqlalchemy.orm import Session
 
@@ -7,61 +15,69 @@ from app.models.task import Task
 from app.schemas.task import TaskCreate, TaskUpdate
 
 
+# ---------------------------------------------------------------------------
+# Resolution helper types
+# ---------------------------------------------------------------------------
+
 @dataclass
 class TaskResolutionResult:
+    """Outcome of trying to find a single task by a potentially fuzzy reference."""
     task: Task | None
-    matches: list[Task]
-    status: str
+    matches: list[Task] = field(default_factory=list)
+    # "resolved" | "ambiguous" | "not_found"
+    status: str = "not_found"
 
 
-def _normalize_task_text(value: str) -> str:
-    normalized = value.casefold().strip()
-    normalized = normalized.strip("\"'`()[]{}.,:;!?")
-    normalized = normalized.replace("&", " and ")
-    normalized = normalized.replace("-", " ")
-    normalized = re.sub(r"[^a-z0-9\s#]", " ", normalized)
-    normalized = re.sub(r"\s+", " ", normalized).strip()
-    return normalized
+# ---------------------------------------------------------------------------
+# Internal text-matching helpers
+# ---------------------------------------------------------------------------
+
+def _normalize(value: str) -> str:
+    """Lower-case and strip punctuation so title comparisons are forgiving."""
+    text = value.casefold().strip()
+    text = text.strip("\"'`()[]{}.,:;!?")
+    text = text.replace("&", " and ").replace("-", " ")
+    text = re.sub(r"[^a-z0-9\s]", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
 
 
-def _candidate_references(reference: str | None, task_title: str | None) -> list[str]:
+def _candidate_texts(title: str | None, reference: str | None) -> list[str]:
+    """Build a de-duplicated list of normalized search strings from the inputs."""
     candidates: list[str] = []
-    for raw_value in (task_title, reference):
-        if not raw_value:
+    for raw in (title, reference):
+        if not raw:
             continue
-
-        normalized = _normalize_task_text(raw_value)
-        if normalized:
-            candidates.append(normalized)
-
-        stripped = re.sub(r"^task\s+#?\s*", "", normalized).strip()
-        if stripped and stripped != normalized:
+        norm = _normalize(raw)
+        if norm:
+            candidates.append(norm)
+        # Also try stripping "task #N" prefixes so "task fix login" → "fix login".
+        stripped = re.sub(r"^task\s+#?\s*", "", norm).strip()
+        if stripped and stripped != norm:
             candidates.append(stripped)
-
-    # Preserve order while removing duplicates.
-    return list(dict.fromkeys(candidates))
+    return list(dict.fromkeys(candidates))  # preserve order, remove dupes
 
 
-def _extract_candidate_ids(task_id: int | None, reference: str | None, task_title: str | None) -> list[int]:
+def _candidate_ids(task_id: int | None, title: str | None, reference: str | None) -> list[int]:
+    """Extract every integer that looks like a task ID from the inputs."""
     ids: list[int] = []
     if task_id is not None:
         ids.append(task_id)
-
-    for raw_value in (reference, task_title):
-        if not raw_value:
+    for raw in (reference, title):
+        if not raw:
             continue
-
-        for match in re.findall(r"(?:^|(?<=\s)|#)(\d+)(?=$|\s)", raw_value):
-            ids.append(int(match))
-
-        for match in re.findall(r"\btask\s*#?\s*(\d+)\b", raw_value, flags=re.IGNORECASE):
-            ids.append(int(match))
-
+        for m in re.findall(r"(?:^|(?<=\s)|#)(\d+)(?=$|\s)", raw):
+            ids.append(int(m))
+        for m in re.findall(r"\btask\s*#?\s*(\d+)\b", raw, flags=re.IGNORECASE):
+            ids.append(int(m))
     return list(dict.fromkeys(ids))
 
 
-def create_task(db: Session, payload: TaskCreate, owner_id: int) -> Task:
-    task = Task(**payload.model_dump(), owner_id=owner_id)
+# ---------------------------------------------------------------------------
+# CRUD operations
+# ---------------------------------------------------------------------------
+
+def create_task(db: Session, payload: TaskCreate) -> Task:
+    task = Task(**payload.model_dump())
     db.add(task)
     db.commit()
     db.refresh(task)
@@ -70,103 +86,23 @@ def create_task(db: Session, payload: TaskCreate, owner_id: int) -> Task:
 
 def list_tasks(
     db: Session,
-    owner_id: int,
     status: str | None = None,
     limit: int = 20,
     offset: int = 0,
 ) -> list[Task]:
-    q = db.query(Task).filter(Task.owner_id == owner_id)
+    q = db.query(Task)
     if status:
         q = q.filter(Task.status == status)
-
     return q.order_by(Task.id.desc()).limit(limit).offset(offset).all()
 
 
-def get_task_for_owner(db: Session, task_id: int, owner_id: int) -> Task | None:
-    return (
-        db.query(Task)
-        .filter(Task.id == task_id, Task.owner_id == owner_id)
-        .first()
-    )
-
-
-def find_task_for_owner_by_reference(db: Session, owner_id: int, reference: str) -> Task | None:
-    result = resolve_task_for_owner(
-        db,
-        owner_id=owner_id,
-        reference=reference,
-    )
-    return result.task
-
-
-def resolve_task_for_owner(
-    db: Session,
-    owner_id: int,
-    task_id: int | None = None,
-    task_title: str | None = None,
-    reference: str | None = None,
-) -> TaskResolutionResult:
-    candidate_ids = _extract_candidate_ids(task_id, reference, task_title)
-    for candidate_id in candidate_ids:
-        task = get_task_for_owner(db, candidate_id, owner_id)
-        if task is not None:
-            return TaskResolutionResult(task=task, matches=[task], status="resolved")
-
-    tasks = (
-        db.query(Task)
-        .filter(Task.owner_id == owner_id)
-        .order_by(Task.id.desc())
-        .all()
-    )
-    candidates = _candidate_references(reference, task_title)
-    if not candidates:
-        return TaskResolutionResult(task=None, matches=[], status="not_found")
-
-    normalized_titles = {
-        task.id: _normalize_task_text(task.title)
-        for task in tasks
-    }
-
-    exact_matches: list[Task] = []
-    for candidate in candidates:
-        current_matches = [
-            task for task in tasks if normalized_titles[task.id] == candidate
-        ]
-        if len(current_matches) == 1:
-            return TaskResolutionResult(task=current_matches[0], matches=current_matches, status="resolved")
-        if current_matches:
-            exact_matches.extend(current_matches)
-
-    if exact_matches:
-        deduped = list({task.id: task for task in exact_matches}.values())
-        return TaskResolutionResult(task=None, matches=deduped, status="ambiguous")
-
-    partial_matches: list[Task] = []
-    for candidate in candidates:
-        if len(candidate) < 3:
-            continue
-
-        current_matches = [
-            task
-            for task in tasks
-            if candidate in normalized_titles[task.id] or normalized_titles[task.id] in candidate
-        ]
-        if len(current_matches) == 1:
-            return TaskResolutionResult(task=current_matches[0], matches=current_matches, status="resolved")
-        if current_matches:
-            partial_matches.extend(current_matches)
-
-    if partial_matches:
-        deduped = list({task.id: task for task in partial_matches}.values())
-        return TaskResolutionResult(task=None, matches=deduped, status="ambiguous")
-
-    return TaskResolutionResult(task=None, matches=[], status="not_found")
+def get_task(db: Session, task_id: int) -> Task | None:
+    return db.get(Task, task_id)
 
 
 def update_task(db: Session, task: Task, payload: TaskUpdate) -> Task:
-    data = payload.model_dump(exclude_unset=True)
-    for k, v in data.items():
-        setattr(task, k, v)
+    for key, value in payload.model_dump(exclude_unset=True).items():
+        setattr(task, key, value)
     db.commit()
     db.refresh(task)
     return task
@@ -175,3 +111,72 @@ def update_task(db: Session, task: Task, payload: TaskUpdate) -> Task:
 def delete_task(db: Session, task: Task) -> None:
     db.delete(task)
     db.commit()
+
+
+# ---------------------------------------------------------------------------
+# Fuzzy task resolution (used by the AI layer)
+# ---------------------------------------------------------------------------
+
+def resolve_task(
+    db: Session,
+    task_id: int | None = None,
+    task_title: str | None = None,
+    reference: str | None = None,
+) -> TaskResolutionResult:
+    """
+    Try to identify a single task from a potentially imprecise reference.
+
+    Resolution order:
+    1. Exact ID match — fastest, unambiguous.
+    2. Exact title match (normalised) — handles minor punctuation differences.
+    3. Partial title match — substring in either direction.
+
+    Returns TaskResolutionResult with status:
+    - "resolved"   → exactly one task found, stored in .task
+    - "ambiguous"  → multiple candidates, stored in .matches
+    - "not_found"  → nothing matched
+    """
+    # Step 1: try numeric IDs first (most reliable).
+    for candidate_id in _candidate_ids(task_id, task_title, reference):
+        task = get_task(db, candidate_id)
+        if task is not None:
+            return TaskResolutionResult(task=task, matches=[task], status="resolved")
+
+    # Step 2 & 3: text matching — load all tasks once.
+    all_tasks = db.query(Task).order_by(Task.id.desc()).all()
+    candidates = _candidate_texts(task_title, reference)
+    if not candidates:
+        return TaskResolutionResult(task=None, matches=[], status="not_found")
+
+    normalized_titles = {t.id: _normalize(t.title) for t in all_tasks}
+
+    # Step 2: exact normalised match.
+    exact: list[Task] = []
+    for candidate in candidates:
+        hits = [t for t in all_tasks if normalized_titles[t.id] == candidate]
+        if len(hits) == 1:
+            return TaskResolutionResult(task=hits[0], matches=hits, status="resolved")
+        exact.extend(hits)
+
+    if exact:
+        deduped = list({t.id: t for t in exact}.values())
+        return TaskResolutionResult(task=None, matches=deduped, status="ambiguous")
+
+    # Step 3: partial/substring match.
+    partial: list[Task] = []
+    for candidate in candidates:
+        if len(candidate) < 3:
+            continue
+        hits = [
+            t for t in all_tasks
+            if candidate in normalized_titles[t.id] or normalized_titles[t.id] in candidate
+        ]
+        if len(hits) == 1:
+            return TaskResolutionResult(task=hits[0], matches=hits, status="resolved")
+        partial.extend(hits)
+
+    if partial:
+        deduped = list({t.id: t for t in partial}.values())
+        return TaskResolutionResult(task=None, matches=deduped, status="ambiguous")
+
+    return TaskResolutionResult(task=None, matches=[], status="not_found")

@@ -1,9 +1,7 @@
 import { appConfig } from "@/lib/config";
-import { getStoredToken } from "@/lib/token-storage";
 
 type RequestOptions = Omit<RequestInit, "body"> & {
   body?: unknown;
-  auth?: boolean;
 };
 
 export class ApiError extends Error {
@@ -17,21 +15,25 @@ export class ApiError extends Error {
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers = new Headers(options.headers);
-  const token = options.auth ? getStoredToken() : null;
 
   headers.set("Accept", "application/json");
   if (options.body !== undefined) {
     headers.set("Content-Type", "application/json");
   }
-  if (token) {
-    headers.set("Authorization", `Bearer ${token}`);
-  }
 
-  const response = await fetch(`${appConfig.apiBaseUrl}${path}`, {
-    ...options,
-    headers,
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${appConfig.apiBaseUrl}${path}`, {
+      ...options,
+      headers,
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    });
+  } catch {
+    throw new ApiError(
+      `Cannot reach the API at ${appConfig.apiBaseUrl}. Make sure the backend container is running (docker compose up).`,
+      0,
+    );
+  }
 
   if (!response.ok) {
     let message = "Request failed";

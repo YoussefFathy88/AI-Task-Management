@@ -160,11 +160,16 @@ NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
 
 ## Running With Docker
 
-This is the recommended setup for local development.
+This is the recommended setup for local development. Source code is mounted into the containers so changes hot-reload automatically:
+
+- **Backend**: `uvicorn --reload` watches `Backend/app`
+- **Frontend**: `next dev` with file polling (works on Windows + Docker)
 
 ```bash
 docker compose up --build
 ```
+
+After the first build, you can usually run `docker compose up` without `--build` unless dependencies change.
 
 Services:
 

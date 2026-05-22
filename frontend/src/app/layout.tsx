@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "AI-Task-Management",
-  description: "Task dashboard with auth, task management, and mock AI chat.",
+  description: "Task dashboard with Kanban workspace and AI assistant.",
 };
 
 export default function RootLayout({ children }: PropsWithChildren) {
