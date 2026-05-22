@@ -173,7 +173,7 @@ After the first build, you can usually run `docker compose up` without `--build`
 
 Services:
 
-- Frontend: `http://localhost:3000`
+- Frontend: `http://localhost:3003`
 - Backend API: `http://localhost:8000`
 - Swagger docs: `http://localhost:8000/docs`
 - Main Postgres DB: `localhost:5433`

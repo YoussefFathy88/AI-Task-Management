@@ -15,7 +15,7 @@ architecture is easy to follow and extend.
 from sqlalchemy.orm import Session
 
 from app.ai.prompts.task_assistant_prompt import build_user_prompt
-from app.ai.provider import ai_provider
+from app.ai.provider import get_decision
 from app.ai.schemas import AiChatResponse
 from app.ai.tools import execute_ai_action
 from app.services import tasks_service
@@ -39,7 +39,7 @@ def handle_ai_chat(db: Session, message: str) -> AiChatResponse:
     user_prompt = build_user_prompt(message, existing_tasks)
 
     # Step 3 — call OpenAI; the response is a validated AiDecision object.
-    decision = ai_provider.get_decision(user_prompt)
+    decision = get_decision(user_prompt)
 
     # Step 4 — translate the AI decision into a real database operation.
     result = execute_ai_action(db, decision)
