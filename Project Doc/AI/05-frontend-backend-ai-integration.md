@@ -23,7 +23,7 @@ sequenceDiagram
 
 ## Why The Structured Result Matters
 
-The frontend does not rely only on conversational text. It receives:
+The Frontend does not rely only on conversational text. It receives:
 
 - `assistant_message`
 - `result.action`
@@ -39,7 +39,7 @@ That is why the UI can:
 
 ## Why This Design Is Better For Scaling
 
-- frontend UI can stay stable even if prompts evolve
+- Frontend UI can stay stable even if prompts evolve
 - AI actions remain inspectable
 - backend can change providers later without rewriting the workspace
 

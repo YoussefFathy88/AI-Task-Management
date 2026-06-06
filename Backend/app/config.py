@@ -12,8 +12,8 @@ def _parse_bool(value: str | None, default: bool = False) -> bool:
 class Settings:
     app_env: str = os.getenv("APP_ENV", "development")
     debug: bool = _parse_bool(os.getenv("DEBUG"), default=False)
-    ai_logging_enabled: bool = _parse_bool(os.getenv("AI_LOGGING_ENABLED"), default=False)
-    ai_log_prompts: bool = _parse_bool(os.getenv("AI_LOG_PROMPTS"), default=False)
+    ai_logging_enabled: bool = _parse_bool(os.getenv("AI_LOGGING_ENABLED"), default=True)
+    ai_log_prompts: bool = _parse_bool(os.getenv("AI_LOG_PROMPTS"), default=True)
 
 
 settings = Settings()

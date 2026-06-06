@@ -1,10 +1,10 @@
 # Frontend Overview
 
-Purpose: explain how the current Next.js frontend is organized, what the user experiences, and why the UI is shaped as a single workspace instead of disconnected screens.
+Purpose: explain how the current Next.js Frontend is organized, what the user experiences, and why the UI is shaped as a single workspace instead of disconnected screens.
 
 ## What This Frontend Is Doing
 
-The frontend is a Next.js App Router application that turns the backend into a usable product surface. Instead of treating tasks and AI as separate destinations, the current implementation centers everything around one protected workspace:
+The Frontend is a Next.js App Router application that turns the backend into a usable product surface. Instead of treating tasks and AI as separate destinations, the current implementation centers everything around one protected workspace:
 
 - authentication gates entry into the app
 - the task board is the main work surface
@@ -42,7 +42,7 @@ This makes the code easier to teach, extend, and refactor later.
 
 ### 3. Client-side coordination
 
-The frontend owns the short-lived UI state:
+The Frontend owns the short-lived UI state:
 
 - current task list in memory
 - editing state

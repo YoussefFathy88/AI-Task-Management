@@ -1,12 +1,12 @@
 # Frontend Folder Structure
 
-Purpose: show how the frontend folders map to responsibilities, so the project is easy to navigate and explain later.
+Purpose: show how the Frontend folders map to responsibilities, so the project is easy to navigate and explain later.
 
 ## High-Level Structure
 
 ```mermaid
 flowchart TD
-  A["frontend/src"] --> B["app"]
+  A["Frontend/src"] --> B["app"]
   A --> C["features"]
   A --> D["components/ui"]
   A --> E["services"]
@@ -22,7 +22,7 @@ flowchart TD
   E --> E1["backend API wrappers"]
   F --> F1["config, token storage, API client"]
   G --> G1["auth hook"]
-  H --> H1["frontend DTOs"]
+  H --> H1["Frontend DTOs"]
 ```
 
 ## Folder Responsibilities

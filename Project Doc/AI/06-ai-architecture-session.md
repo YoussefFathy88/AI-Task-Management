@@ -1,11 +1,11 @@
 # AI Architecture and Workflow Session
 
-Purpose: explain the AI architecture of TaskFlow AI in a presentation-friendly way, focusing on the real project workflow from user message to backend action and frontend result.
+Purpose: explain the AI architecture of TaskFlow AI in a presentation-friendly way, focusing on the real project workflow from user message to backend action and Frontend result.
 
 ## Session Goal
 
 - Explain where the AI component fits in the product.
-- Show the real AI workflow from frontend message to backend action result.
+- Show the real AI workflow from Frontend message to backend action result.
 - Make the AI architecture easy to understand for presentation.
 - Show how prompt building, structured output, and tools work together.
 - Clarify how the AI component stays safe by reusing the backend service layer.
@@ -211,7 +211,7 @@ The AI does not return unstructured text only. It is asked to return a structure
 
 - easier backend validation
 - safer action execution
-- cleaner frontend rendering
+- cleaner Frontend rendering
 - less fragile than text parsing
 
 ## The Core AI Decision Schema
@@ -419,7 +419,7 @@ flowchart LR
   A --> F["tasks list"]
 ```
 
-The frontend receives a structured result, so it can render:
+The Frontend receives a structured result, so it can render:
 
 - assistant text
 - result summary
@@ -448,7 +448,7 @@ without guessing how to interpret the backend output.
 7. Show the tool layer and service reuse.
 8. Walk through create, list, and update flows.
 9. Explain task resolution.
-10. End with frontend result rendering.
+10. End with Frontend result rendering.
 
 ## Suggested Follow-up Topic
 

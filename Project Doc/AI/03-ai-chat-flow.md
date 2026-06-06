@@ -1,6 +1,6 @@
 # AI Chat Flow
 
-Purpose: explain the full end-to-end AI chat path from the frontend drawer to the backend result that comes back into the workspace.
+Purpose: explain the full end-to-end AI chat path from the Frontend drawer to the backend result that comes back into the workspace.
 
 ## End-to-End Flow
 
@@ -37,13 +37,13 @@ It splits the AI path into two separate questions:
 1. what should happen?
 2. what actually happened?
 
-That separation is why the frontend can render both a conversational assistant message and a structured result block.
+That separation is why the Frontend can render both a conversational assistant message and a structured result block.
 
 ## Why This Design?
 
 - the model does not get direct DB access
 - domain rules stay in task services
-- frontend gets a predictable payload shape
+- Frontend gets a predictable payload shape
 
 ## Current Improvement Area
 

@@ -1,16 +1,16 @@
 # System Architecture
 
-Purpose: illustrate the full TaskFlow AI system as one connected product so it is easy to understand how the frontend, backend, database, and AI layers work together.
+Purpose: illustrate the full TaskFlow AI system as one connected product so it is easy to understand how the Frontend, backend, database, and AI layers work together.
 
 ## Full System View
 
 The system is organized as a full-stack workspace with three major runtime zones:
 
-- the user-facing frontend
+- the user-facing Frontend
 - the backend API and domain logic
 - the persistence and AI provider layer
 
-The frontend is the product surface, the backend is the control layer, and PostgreSQL plus OpenAI act as supporting infrastructure.
+The Frontend is the product surface, the backend is the control layer, and PostgreSQL plus OpenAI act as supporting infrastructure.
 
 ```mermaid
 flowchart LR
@@ -77,12 +77,12 @@ flowchart LR
 
 ### 1. Frontend
 
-The frontend is where the user experiences the product:
+The Frontend is where the user experiences the product:
 
 - authentication pages handle entry into the system
 - the protected workspace holds the task board and quick-create flow
 - the AI widget sits on top of the same workspace instead of being a disconnected page
-- frontend services isolate HTTP calls away from UI components
+- Frontend services isolate HTTP calls away from UI components
 
 ### 2. Backend
 
@@ -114,7 +114,7 @@ The infrastructure supports the application but does not define the business log
 
 ## Why This Design Works Well
 
-- It keeps the frontend focused on product experience rather than backend rules.
+- It keeps the Frontend focused on product experience rather than backend rules.
 - It keeps the backend layered and teachable.
 - It lets the AI feature reuse the same domain services as normal CRUD routes.
 - It avoids mixing LLM logic directly into HTTP routes.

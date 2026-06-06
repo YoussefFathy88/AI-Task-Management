@@ -1,6 +1,6 @@
 # Frontend Authentication Flow
 
-Purpose: explain how the frontend moves a user from public pages into the protected workspace using JWT tokens from the existing FastAPI backend.
+Purpose: explain how the Frontend moves a user from public pages into the protected workspace using JWT tokens from the existing FastAPI backend.
 
 ## What Happens
 
@@ -8,7 +8,7 @@ The auth flow is intentionally simple:
 
 1. the user opens `/login` or `/register`
 2. the form calls the backend auth endpoint
-3. on login, the frontend stores the access token
+3. on login, the Frontend stores the access token
 4. protected layouts check whether the token exists
 5. unauthenticated users are redirected back to `/login`
 

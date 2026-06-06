@@ -39,7 +39,7 @@ Status: `Implemented`
 2. The system shall allow an existing user to log in and receive a JWT access token.  
 Status: `Implemented`
 
-3. The frontend shall prevent unauthenticated users from using protected workspace areas.  
+3. The Frontend shall prevent unauthenticated users from using protected workspace areas.  
 Status: `Implemented`
 
 4. The system shall allow a user to log out by clearing the client-side token state.  
@@ -95,10 +95,10 @@ Status: `Implemented`
 19. The AI assistant shall resolve task targets using user-scoped identifiers such as task id or title reference.  
 Status: `Implemented`
 
-20. The AI assistant shall return a structured result so the frontend can render action feedback consistently.  
+20. The AI assistant shall return a structured result so the Frontend can render action feedback consistently.  
 Status: `Implemented`
 
-21. The frontend shall update the workspace task board immediately after a successful AI-driven task action.  
+21. The Frontend shall update the workspace task board immediately after a successful AI-driven task action.  
 Status: `Implemented`
 
 22. The AI assistant shall return a safe not-found or ambiguous result when task matching is uncertain.  
@@ -112,7 +112,7 @@ Status: `Future Target`
 
 ### Documentation and Learning Support
 
-25. The project shall provide architecture documentation for frontend, backend, and AI modules.  
+25. The project shall provide architecture documentation for Frontend, backend, and AI modules.  
 Status: `Implemented`
 
 26. The project shall provide readable logs for AI flow debugging and learning.  
@@ -134,7 +134,7 @@ Status: `Implemented`
 3. Domain logic shall remain reusable from both normal API routes and AI tools.  
 Status: `Implemented`
 
-4. The frontend shall use a modular feature-oriented structure rather than placing all logic in route files.  
+4. The Frontend shall use a modular feature-oriented structure rather than placing all logic in route files.  
 Status: `Implemented`
 
 5. The AI feature shall be separated into prompt, provider, orchestrator, schema, and tool concerns for maintainability.  
@@ -175,7 +175,7 @@ Status: `Implemented`
 15. The system shall fail safely when AI output is missing required payload fields.  
 Status: `Implemented`
 
-16. The system should expand automated test coverage for frontend flows, AI flows, and cross-layer integration.  
+16. The system should expand automated test coverage for Frontend flows, AI flows, and cross-layer integration.  
 Status: `Future Target`
 
 ### Usability and Product Experience

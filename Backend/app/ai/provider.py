@@ -4,6 +4,7 @@ import os
 
 from openai import OpenAI
 
+from app.ai import ai_logger
 from app.ai.prompts.task_assistant_prompt import SYSTEM_PROMPT
 from app.ai.schemas import AiDecision
 
@@ -28,5 +29,8 @@ def get_decision(user_prompt: str) -> AiDecision:
     parsed = response.output_parsed
     if parsed is None:
         raise RuntimeError("OpenAI returned a response that could not be parsed into AiDecision.")
+
+    # ── Step 3 logging ─────────────────────────────────────────────────────────
+    ai_logger.log_step3_llm(parsed, model=_model)
 
     return parsed

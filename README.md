@@ -1,10 +1,10 @@
 # TaskFlow AI
 
-![TaskFlow AI Demo](frontend/Project_Demo.png)
+![TaskFlow AI Demo](Frontend/Project_Demo.png)
 
-TaskFlow AI is a full-stack task management workspace built for learning, architecture practice, and product-oriented experimentation. It combines a FastAPI backend, a Next.js frontend, PostgreSQL persistence, and an OpenAI-powered assistant that can create, list, and update tasks through natural language.
+TaskFlow AI is a full-stack task management workspace built for learning, architecture practice, and product-oriented experimentation. It combines a FastAPI backend, a Next.js Frontend, PostgreSQL persistence, and an OpenAI-powered assistant that can create, list, and update tasks through natural language.
 
-The project is designed to be educational as well as practical. It aims to show how a modern product can be structured cleanly across frontend, backend, and AI layers without turning into a monolith.
+The project is designed to be educational as well as practical. It aims to show how a modern product can be structured cleanly across Frontend, backend, and AI layers without turning into a monolith.
 
 ## Project Goal
 
@@ -12,7 +12,7 @@ The goal of TaskFlow AI is to demonstrate how to build a small but complete prod
 
 - a clean task management domain
 - JWT-based authentication and ownership-based authorization
-- a modern frontend workspace experience
+- a modern Frontend workspace experience
 - an AI assistant integrated into real product flows instead of isolated demos
 - code structure that is easy to explain, study, and extend
 
@@ -57,7 +57,7 @@ To run the project comfortably, you should have:
 - Docker Desktop
 - Docker Compose
 - Python 3.11+ if you want to run the backend outside Docker
-- Node.js 20+ if you want to run the frontend outside Docker
+- Node.js 20+ if you want to run the Frontend outside Docker
 - A valid OpenAI API key for AI features
 
 ## Project Structure
@@ -77,7 +77,7 @@ AI-Task-Management/
 │   ├── alembic.ini
 │   ├── dockerfile
 │   └── requirements.txt
-├── frontend/
+├── Frontend/
 │   ├── src/
 │   │   ├── app/
 │   │   ├── components/
@@ -113,7 +113,7 @@ Responsibilities:
 
 ### Frontend Architecture
 
-The frontend is organized by feature rather than by large page files:
+The Frontend is organized by feature rather than by large page files:
 
 - `features/auth`
 - `features/tasks`
@@ -152,7 +152,7 @@ OPENAI_API_KEY=
 OPENAI_MODEL=gpt-4.1-mini
 ```
 
-The frontend expects:
+The Frontend expects:
 
 ```env
 NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
@@ -176,8 +176,7 @@ Services:
 - Frontend: `http://localhost:3003`
 - Backend API: `http://localhost:8000`
 - Swagger docs: `http://localhost:8000/docs`
-- Main Postgres DB: `localhost:5433`
-- Test Postgres DB: `localhost:5434`
+- Postgres DB: `localhost:5433` (backend and pytest both use this; tests reset tables per run)
 
 ## Running Without Docker
 
@@ -194,7 +193,7 @@ uvicorn app.main:app --reload
 ### Frontend
 
 ```bash
-cd frontend
+cd Frontend
 npm install
 npm run dev
 ```

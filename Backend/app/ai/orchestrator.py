@@ -8,13 +8,14 @@ Coordinates the full AI chat pipeline in four steps:
     3. Get decision  — send the prompt to OpenAI; receive a structured AiDecision.
     4. Execute tool  — run the database operation the AI decided on.
 
-This file is intentionally short.  Each step lives in its own module so the
-architecture is easy to follow and extend.
+Each step is instrumented with structured logging (see app/ai/ai_logger.py).
+Every request gets a unique request ID so log entries can be correlated.
 """
 
 from sqlalchemy.orm import Session
 
-from app.ai.prompts.task_assistant_prompt import build_user_prompt
+from app.ai import ai_logger
+from app.ai.prompts.task_assistant_prompt import SYSTEM_PROMPT, build_user_prompt
 from app.ai.provider import get_decision
 from app.ai.schemas import AiChatResponse
 from app.ai.tools import execute_ai_action
@@ -32,17 +33,30 @@ def handle_ai_chat(db: Session, message: str) -> AiChatResponse:
     Returns:
         AiChatResponse with the assistant's reply and the action result.
     """
-    # Step 1 — give the model visibility into the current workspace.
-    existing_tasks = tasks_service.list_tasks(db, limit=50)
+    req_id = ai_logger.start_request(message)
 
-    # Step 2 — combine task context and the user message into one prompt.
-    user_prompt = build_user_prompt(message, existing_tasks)
+    try:
+        # ── Step 1 ── give the model visibility into the current workspace ──────
+        existing_tasks = tasks_service.list_tasks(db, limit=50)
+        ai_logger.log_step1_context(existing_tasks)
 
-    # Step 3 — call OpenAI; the response is a validated AiDecision object.
-    decision = get_decision(user_prompt)
+        # ── Step 2 ── combine task context and the user message into one prompt ─
+        user_prompt = build_user_prompt(message, existing_tasks)
+        ai_logger.log_step2_prompt(SYSTEM_PROMPT, user_prompt)
 
-    # Step 4 — translate the AI decision into a real database operation.
-    result = execute_ai_action(db, decision)
+        # ── Step 3 ── call OpenAI; logging happens inside get_decision() ────────
+        decision = get_decision(user_prompt)
+
+        # ── Step 4 ── translate the AI decision into a real database operation ──
+        result = execute_ai_action(db, decision)
+        ai_logger.log_step4_action(result)
+
+    except Exception as exc:
+        ai_logger.log_pipeline_error("orchestrator", exc)
+        raise
+
+    finally:
+        ai_logger.end_request(req_id)
 
     return AiChatResponse(
         assistant_message=decision.assistant_message,

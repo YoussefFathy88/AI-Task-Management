@@ -1,6 +1,6 @@
 # Request Lifecycle
 
-Purpose: explain what actually happens inside the backend when the frontend sends a request.
+Purpose: explain what actually happens inside the backend when the Frontend sends a request.
 
 ## The General Lifecycle
 

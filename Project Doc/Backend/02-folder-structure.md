@@ -48,7 +48,7 @@ These are SQLAlchemy table definitions:
 
 ### `schemas/`
 
-These are the public data contracts between layers and between backend and frontend.
+These are the public data contracts between layers and between backend and Frontend.
 
 ## Why This Design?
 
